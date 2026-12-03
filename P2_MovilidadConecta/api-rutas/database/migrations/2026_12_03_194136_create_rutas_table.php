@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('destino');
             $table->string('zona');
             $table->boolean('accesible');
+            $table->timestamps();
         });
     }
 
