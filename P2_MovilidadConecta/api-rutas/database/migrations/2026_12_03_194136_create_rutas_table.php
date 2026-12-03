@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('origen');
             $table->string('destino');
             $table->string('zona');
-            $table->string('accesible');
+            $table->boolean('accesible');
         });
     }
 
