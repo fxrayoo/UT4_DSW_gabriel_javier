@@ -12,6 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('rutas', function (Blueprint $table) {
+            $table->id();
             $table->string('nombre');
             $table->string('origen');
             $table->string('destino');
