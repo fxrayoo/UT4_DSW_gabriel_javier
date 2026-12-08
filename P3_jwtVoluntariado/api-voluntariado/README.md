@@ -1,58 +1,65 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# api-voluntariado (P3 jwtVoluntariado) — puerto 8001
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Servicio protegido con **JWT**. Emite y valida los tokens, guarda usuarios, oportunidades e inscripciones (SQLite propia) y comprueba el rol. La clave de firma solo existe aquí.
 
-## About Laravel
+## Versiones
+- PHP 8.3 o superior, Composer 2, extensiones `pdo_sqlite`, `mbstring`, `xml`, `curl`
+- Laravel 13
+- Biblioteca JWT: `firebase/php-jwt` 6.11.1 (mantenida por Firebase/Google, HS256)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Instalación
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan jwt:clave          # genera JWT_SECRET en el .env
+touch database/database.sqlite
+php artisan migrate:fresh --seed
+php artisan serve --port=8001
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Variables (.env)
+| Variable | Para qué |
+|---|---|
+| `JWT_SECRET` | Clave de firma (la genera `php artisan jwt:clave`) |
+| `JWT_EMISOR` | Claim `iss` (por defecto `api-voluntariado`) |
+| `JWT_AUDIENCIA` | Claim `aud` (por defecto `jwt-voluntariado`) |
+| `JWT_TTL` | Duración del token en segundos (3600) |
+| `JWT_TOLERANCIA` | Margen de reloj en segundos (5) |
 
-## Contributing
+## Datos de prueba
+Contraseña de todos: `secreto123`
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Usuario | Email | Rol |
+|---|---|---|
+| Ana Pérez | ana@voluntariado.test | usuario |
+| Luis Gómez | luis@voluntariado.test | usuario |
+| Marta Gestora | marta@voluntariado.test | gestor |
 
-## Code of Conduct
+6 oportunidades (la nº 5 sin plazas) y 4 inscripciones.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Endpoints
+| Método y ruta | Acceso | Respuestas |
+|---|---|---|
+| POST `/api/auth/login` | público | 200 `{access_token, token_type, expires_in}` · 401 · 422 |
+| GET `/api/oportunidades?fecha=&estado=` | público | 200 |
+| GET `/api/oportunidades/{id}` | público | 200 · 404 |
+| GET `/api/me` | JWT | 200 · 401 |
+| GET `/api/inscripciones` | JWT (solo propias) | 200 · 401 |
+| POST `/api/inscripciones` `{oportunidad_id}` | JWT | 201 · 404 · 409 (duplicada o sin plazas) · 422 |
+| PATCH `/api/inscripciones/{id}/cancelar` | JWT | 200 · 404 (ajena o inexistente) · 409 (ya cancelada) |
+| POST `/api/oportunidades` | JWT, solo gestor | 201 · 403 · 422 |
 
-## Security Vulnerabilities
+## Cómo se valida el token
+1. Se verifica la **firma** con HS256 (el algoritmo va fijo en el código, no se lee de la cabecera).
+2. Se comprueban `iss`, `aud`, `sub`, `iat` y `exp` (presencia y tipo) y que el usuario `sub` exista.
+3. Las claves usadas no llevan datos sensibles: solo ids, fechas, emisor y audiencia.
+4. El rol sale de la base de datos con el usuario del token, nunca del cuerpo de la petición.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Los tokens no se guardan, así que no hay revocación anticipada: solo caducan (`exp`).
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Tests
+```bash
+php artisan test
+```
+11 pruebas: login, token sin/con firma válida, caducado, `iss`/`aud` incorrectos, inscripción, 409, acceso ajeno, cancelación repetida, rol, 422 y filtros.

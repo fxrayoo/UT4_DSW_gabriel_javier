@@ -1,58 +1,50 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# api-integradora (P3 jwtVoluntariado) — puerto 8000
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Punto de entrada del cliente. No guarda datos ni tokens: reenvía por HTTP (Laravel HTTP Client) al servicio de Voluntariado y traduce los fallos.
 
-## About Laravel
+## Versiones
+PHP 8.3 o superior, Composer 2, Laravel 13.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Instalación
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan serve --port=8000
 ```
+Antes hay que tener arrancado `api-voluntariado` en el puerto 8001.
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Variables (.env)
+| Variable | Valor por defecto |
+|---|---|
+| `VOLUNTARIADO_URL` | `http://127.0.0.1:8001/api` |
+| `SERVICIOS_TIMEOUT` | `5` (segundos) |
 
-## Contributing
+## Endpoints
+| Método y ruta | Acceso | Delega en |
+|---|---|---|
+| POST `/api/login` | público | POST `/auth/login` |
+| GET `/api/actividades?fecha=&estado=` | público | GET `/oportunidades` |
+| GET `/api/actividades/{id}` | público | GET `/oportunidades/{id}` |
+| GET `/api/mi-perfil` | Bearer JWT | GET `/me` |
+| GET `/api/mis-actividades` | Bearer JWT | GET `/inscripciones` |
+| POST `/api/inscripciones` | Bearer JWT | POST `/inscripciones` |
+| PATCH `/api/inscripciones/{id}/cancelar` | Bearer JWT | PATCH `/inscripciones/{id}/cancelar` |
+| POST `/api/actividades` | Bearer JWT (gestor) | POST `/oportunidades` |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Sin cabecera `Authorization` en rutas privadas responde 401 sin llamar al servicio. Los 401/403/404/409/422 del servicio se devuelven tal cual.
 
-## Code of Conduct
+## Errores de dependencia
+| Situación | Respuesta |
+|---|---|
+| Servicio detenido | 503 |
+| Timeout | 504 |
+| Error 5xx o respuesta que no es JSON | 502 |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Nunca se devuelven trazas internas.
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Tests
+```bash
+php artisan test
+```
+6 pruebas con `Http::fake()`: servicio caído (503), timeout (504), respuesta inválida (502), reenvío del token con 401, ausencia de token y reenvío de filtros.

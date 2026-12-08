@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // La integradora solo conoce la URL de la Gateway
+    'gateway' => [
+        'url' => env('GATEWAY_URL'),
+        'timeout' => env('SERVICIOS_TIMEOUT', 5),
+    ],
+
 ];

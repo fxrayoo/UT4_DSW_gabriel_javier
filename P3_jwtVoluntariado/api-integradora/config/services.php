@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'voluntariado' => [
+        'url' => env('VOLUNTARIADO_URL'),
+        'timeout' => env('SERVICIOS_TIMEOUT', 5),
+    ],
+
 ];
