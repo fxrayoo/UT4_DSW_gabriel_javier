@@ -1,462 +1,357 @@
 {
-  "info": {
-    "name": "MovilidadConecta - Gateway e integradora (P2)",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "item": [
-    {
-      "name": "Gateway (P01-P06)",
-      "item": [
-        {
-          "name": "Health",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/health",
-              "host": [
-                "{{gateway}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Estado de servicios",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/servicios/estado",
-              "host": [
-                "{{gateway}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "P01 Rutas",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/rutas",
-              "host": [
-                "{{gateway}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "P02 Rutas con filtro",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/rutas?zona=Norte",
-              "host": [
-                "{{gateway}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "P01 Paradas por ruta",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/paradas?ruta_id=1",
-              "host": [
-                "{{gateway}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "P01 Incidencias activas",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/incidencias?estado=activa",
-              "host": [
-                "{{gateway}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "P03 Crear incidencia (201)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/incidencias",
-              "host": [
-                "{{gateway}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"ruta_id\": 1,\n  \"descripcion\": \"Obras en la calle\",\n  \"estado\": \"activa\",\n  \"fecha\": \"2026-12-08\"\n}"
-            }
-          }
-        },
-        {
-          "name": "P03 Modificar incidencia",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/incidencias/1",
-              "host": [
-                "{{gateway}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"estado\": \"resuelta\"\n}"
-            }
-          }
-        },
-        {
-          "name": "P04 Incidencia inválida (422)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/incidencias",
-              "host": [
-                "{{gateway}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"descripcion\": \"\"\n}"
-            }
-          }
-        },
-        {
-          "name": "P04 Recurso inexistente (404)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/rutas/9999",
-              "host": [
-                "{{gateway}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "P05 Ruta desconocida (404)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/usuarios",
-              "host": [
-                "{{gateway}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "P05 Método no permitido (405)",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/incidencias/1",
-              "host": [
-                "{{gateway}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "P05 POST en rutas (405)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/rutas",
-              "host": [
-                "{{gateway}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"x\"\n}"
-            }
-          }
-        },
-        {
-          "name": "P06 Destino arbitrario (404)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/http://evil.com/datos",
-              "host": [
-                "{{gateway}}"
-              ]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Integradora (P07-P10)",
-      "item": [
-        {
-          "name": "P07 Movilidad por zona",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{integradora}}/api/movilidad?zona=Norte",
-              "host": [
-                "{{integradora}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "P07 Detalle de ruta (secuencial)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{integradora}}/api/rutas/1/detalle",
-              "host": [
-                "{{integradora}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "P13 Detalle de ruta (pool)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{integradora}}/api/rutas/1/detalle?modo=pool",
-              "host": [
-                "{{integradora}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Incidencias activas",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{integradora}}/api/incidencias-activas",
-              "host": [
-                "{{integradora}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Crear incidencia",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{integradora}}/api/incidencias",
-              "host": [
-                "{{integradora}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"ruta_id\": 1,\n  \"descripcion\": \"Parada cortada\"\n}"
-            }
-          }
-        },
-        {
-          "name": "Crear incidencia en ruta inexistente (422)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{integradora}}/api/incidencias",
-              "host": [
-                "{{integradora}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"ruta_id\": 9999,\n  \"descripcion\": \"x\"\n}"
-            }
-          }
-        },
-        {
-          "name": "Actualizar incidencia",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{integradora}}/api/incidencias/1",
-              "host": [
-                "{{integradora}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"estado\": \"resuelta\"\n}"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  "variable": [
-    {
-      "key": "gateway",
-      "value": "http://127.0.0.1:8001"
-    },
-    {
-      "key": "integradora",
-      "value": "http://127.0.0.1:8000"
-    }
-  ]
+	"info": {
+		"name": "MovilidadConecta - Gateway e integradora (P2)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Gateway (P01-P06)",
+			"item": [
+				{
+					"name": "Health",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{gateway}}/api/health"
+					}
+				},
+				{
+					"name": "Estado de servicios",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{gateway}}/api/servicios/estado"
+					}
+				},
+				{
+					"name": "P01 Rutas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{gateway}}/api/rutas"
+					}
+				},
+				{
+					"name": "P02 Rutas con filtro",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{gateway}}/api/rutas?zona=norte"
+					}
+				},
+				{
+					"name": "P01 Paradas por ruta",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{gateway}}/api/paradas?ruta_id=1"
+					}
+				},
+				{
+					"name": "P01 Incidencias activas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{gateway}}/api/incidencias?estado=activa"
+					}
+				},
+				{
+					"name": "P03 Crear incidencia (201)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{gateway}}/api/incidencias",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"ruta_id\": 1,\n  \"descripcion\": \"Obras en la calle\",\n  \"estado\": \"activa\",\n  \"fecha\": \"2026-12-08\"\n}"
+						}
+					}
+				},
+				{
+					"name": "P03 Modificar incidencia",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{gateway}}/api/incidencias/1",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"resuelta\"\n}"
+						}
+					}
+				},
+				{
+					"name": "P04 Incidencia inválida (422)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{gateway}}/api/incidencias",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"descripcion\": \"\"\n}"
+						}
+					}
+				},
+				{
+					"name": "P04 Recurso inexistente (404)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{gateway}}/api/rutas/9999"
+					}
+				},
+				{
+					"name": "P05 Ruta desconocida (404)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{gateway}}/api/usuarios"
+					}
+				},
+				{
+					"name": "P05 Método no permitido (405)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{gateway}}/api/incidencias/1"
+					}
+				},
+				{
+					"name": "P05 POST en rutas (405)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{gateway}}/api/rutas",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"x\"\n}"
+						}
+					}
+				},
+				{
+					"name": "P06 Destino arbitrario (404)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{gateway}}/api/http://evil.com/datos"
+					}
+				}
+			]
+		},
+		{
+			"name": "Integradora (P07-P10)",
+			"item": [
+				{
+					"name": "P07 Movilidad por zona",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{integradora}}/api/movilidad?zona=norte"
+					}
+				},
+				{
+					"name": "P07 Detalle de ruta (secuencial)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{integradora}}/api/rutas/1/detalle"
+					}
+				},
+				{
+					"name": "P13 Detalle de ruta (pool)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{integradora}}/api/rutas/1/detalle?modo=pool"
+					}
+				},
+				{
+					"name": "Incidencias activas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{integradora}}/api/incidencias-activas"
+					}
+				},
+				{
+					"name": "Crear incidencia",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{integradora}}/api/incidencias",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"ruta_id\": 1,\n  \"descripcion\": \"Parada cortada\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Crear incidencia en ruta inexistente (422)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{integradora}}/api/incidencias",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"ruta_id\": 9999,\n  \"descripcion\": \"x\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Actualizar incidencia",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{integradora}}/api/incidencias/1",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"resuelta\"\n}"
+						}
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "gateway",
+			"value": "http://127.0.0.1:8001"
+		},
+		{
+			"key": "integradora",
+			"value": "http://127.0.0.1:8000"
+		}
+	]
 }
